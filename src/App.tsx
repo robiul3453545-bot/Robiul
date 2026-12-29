@@ -39,8 +39,27 @@ function MainLayout({ onOpenAdmin }: { onOpenAdmin: () => void }) {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
 
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash || hash === 'admin') return;
+
+    const scrollToHash = () => {
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    const rafId = requestAnimationFrame(scrollToHash);
+    const timerId = window.setTimeout(scrollToHash, 200);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-white text-[#14213f] antialiased dark:bg-[#0a1330] dark:text-[#eef3ff]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#14213f] antialiased dark:bg-[#0a1330] dark:text-[#eef3ff]">
       <Header />
 
       <main>
@@ -144,22 +163,22 @@ function MainLayout({ onOpenAdmin }: { onOpenAdmin: () => void }) {
                   key={item.id}
                   className="overflow-hidden rounded-xl border border-[#dde6f2] bg-white dark:border-[#233468] dark:bg-[#132050]"
                 >
-                  <div className="flex h-36 items-end justify-between border-b border-[#dde6f2] bg-[#f2f7fc] px-6 pt-5 pb-0 dark:border-[#233468] dark:bg-[#0f1a40]">
-                    <div className="flex items-end gap-2.5">
+                  <div className="flex h-36 items-end justify-between gap-2 border-b border-[#dde6f2] bg-[#f2f7fc] px-5 pt-5 pb-0 sm:px-6 dark:border-[#233468] dark:bg-[#0f1a40]">
+                    <div className="flex shrink-0 items-end gap-2 sm:gap-2.5">
                       <span
-                        className="block w-8 rounded-t bg-[#0c77bb]"
+                        className="block w-7 rounded-t bg-[#0c77bb] sm:w-8"
                         style={{ height: `${item.bars[0]}px` }}
                       />
                       <span
-                        className="block w-8 rounded-t bg-[#f8701a]"
+                        className="block w-7 rounded-t bg-[#f8701a] sm:w-8"
                         style={{ height: `${item.bars[1]}px` }}
                       />
                       <span
-                        className="block w-8 rounded-t bg-[#1a3c8e] dark:bg-[#1ea5e8]"
+                        className="block w-7 rounded-t bg-[#1a3c8e] sm:w-8 dark:bg-[#1ea5e8]"
                         style={{ height: `${item.bars[2]}px` }}
                       />
                     </div>
-                    <span className="self-start text-xs font-semibold tracking-wide text-[#58637f] dark:text-[#a6b3d6]">
+                    <span className="shrink-0 self-start text-right text-xs font-semibold tracking-wide whitespace-nowrap text-[#58637f] dark:text-[#a6b3d6]">
                       {item.category}
                     </span>
                   </div>
@@ -223,7 +242,7 @@ function MainLayout({ onOpenAdmin }: { onOpenAdmin: () => void }) {
         <ContactSection />
       </main>
 
-      <footer className="bg-[#0f2257] py-8 text-sm text-[#a9b8e4]">
+      <footer className="bg-[#0f2257] pt-8 pb-24 text-sm text-[#a9b8e4] 2xl:pb-8">
         <div className="mx-auto flex max-w-[1140px] flex-wrap items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-3">
             {!footerLogoError && (

@@ -19,12 +19,14 @@ export function HeroIllustration() {
       />
       <polygon className="hero-arrow-head" points="372,118 388,196 328,170" fill="#1a3c8e" />
       <g className="hero-rocket">
-        <g className="hero-rocket-inner" transform="translate(150 70) rotate(40)">
-          <polygon className="hero-flame" points="-9,26 9,26 0,66" fill="#f8701a" />
-          <path d="M0 -44 C22 -26 22 6 14 28 L-14 28 C-22 6 -22 -26 0 -44Z" fill="#1ea5e8" />
-          <circle cx="0" cy="-12" r="7" fill="#ffffff" />
-          <polygon points="-14,10 -26,32 -14,28" fill="#f8701a" />
-          <polygon points="14,10 26,32 14,28" fill="#f8701a" />
+        <g className="hero-rocket-inner">
+          <g transform="translate(150 70) rotate(40)">
+            <polygon className="hero-flame" points="-9,26 9,26 0,66" fill="#f8701a" />
+            <path d="M0 -44 C22 -26 22 6 14 28 L-14 28 C-22 6 -22 -26 0 -44Z" fill="#1ea5e8" />
+            <circle cx="0" cy="-12" r="7" fill="#ffffff" />
+            <polygon points="-14,10 -26,32 -14,28" fill="#f8701a" />
+            <polygon points="14,10 26,32 14,28" fill="#f8701a" />
+          </g>
         </g>
       </g>
     </svg>

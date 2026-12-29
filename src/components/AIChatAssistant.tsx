@@ -159,8 +159,8 @@ export function AIChatAssistant() {
     <>
       {isOpen && (
         <div
-          className="fixed bottom-24 right-4 z-50 flex w-[350px] sm:w-[400px] flex-col overflow-hidden rounded-2xl border border-[#dde6f2] bg-white shadow-2xl dark:border-[#233468] dark:bg-[#0f1a40]"
-          style={{ height: '520px' }}
+          className="fixed bottom-24 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-[#dde6f2] bg-white shadow-2xl dark:border-[#233468] dark:bg-[#0f1a40]"
+          style={{ height: 'min(520px, calc(100vh - 7rem))' }}
         >
           {/* Header */}
           <div className="flex items-center justify-between bg-[#1a3c8e] px-4 py-3">
@@ -175,6 +175,7 @@ export function AIChatAssistant() {
             </div>
             <button
               onClick={() => setIsOpen(false)}
+              aria-label="Close chat"
               className="rounded-lg p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X className="h-5 w-5" />
@@ -239,6 +240,7 @@ export function AIChatAssistant() {
               <button
                 onClick={sendMessage}
                 disabled={!input.trim() || isLoading}
+                aria-label="Send message"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1a3c8e] text-white transition-all hover:bg-[#f8701a] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />

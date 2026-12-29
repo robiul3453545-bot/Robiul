@@ -38,7 +38,7 @@ export function ContactSection() {
     if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
       setError(
         language === 'bn'
-          ? 'অনুগ্রহ করে একটি সঠিক ইমেইল এড্রেস লিখুন (যেমন: name@gmail.com)।'
+          ? 'অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'
           : 'Please enter a valid email address (e.g. name@gmail.com).'
       );
       return;

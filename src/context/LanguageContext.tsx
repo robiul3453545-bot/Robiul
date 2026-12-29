@@ -37,6 +37,15 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLanguage(language === 'bn' ? 'en' : 'bn');
   };
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = language;
+    document.title =
+      language === 'bn'
+        ? 'Robiconic Digital – শীর্ষ ডিজিটাল মার্কেটিং এজেন্সি ঢাকা | SEO, Google Ads & SMM'
+        : 'Robiconic Digital – Leading Digital Marketing Agency in Dhaka | SEO, Google Ads & SMM';
+  }, [language]);
+
   const t = language === 'bn' ? SITE_CONTENT_BN : SITE_CONTENT_EN;
 
   return (
