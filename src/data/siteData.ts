@@ -273,7 +273,7 @@ export const SITE_CONTENT_BN: SiteContent = {
     { value: 50, suffix: '+', label: 'সন্তুষ্ট ক্লায়েন্ট' },
     { value: 24, suffix: '/7', label: 'সার্বক্ষণিক ক্যাম্পেইন মনিটরিং' },
   ],
-  servicesTitle: 'আমাদের সেবাসমূহ',
+  servicesTitle: 'আমাদের সার্ভিসসমূহ',
   servicesIntro: 'গুগলে সবার শীর্ষে পৌঁছাতে এবং অনলাইনের নতুন কাস্টমার আকর্ষণ করতে যা কিছু প্রয়োজন।',
   services: [
     {
@@ -365,7 +365,7 @@ export const SITE_CONTENT_BN: SiteContent = {
   contactIntro: 'আপনার ব্যবসার পরিকল্পনা আমাদের জানান, আমরা ২৪ ঘণ্টার মধ্যে উত্তর দেব।',
   contactForm: {
     nameLabel: 'আপনার নাম',
-    emailLabel: 'আপনার ইমেইল এড্রেস',
+    emailLabel: 'আপনার ইমেইল ঠিকানা',
     phoneLabel: 'ফোন অথবা হোয়াটসঅ্যাপ নম্বর',
     serviceLabel: 'আপনার প্রয়োজনীয় সার্ভিস',
     messageLabel: 'আপনার ব্যবসা সম্পর্কে সংক্ষেপে লিখুন',
