@@ -8,6 +8,7 @@ interface FormState {
   phone: string;
   service: string;
   message: string;
+  honey: string;
 }
 
 export function ContactSection() {
@@ -18,6 +19,7 @@ export function ContactSection() {
     phone: '',
     service: '',
     message: '',
+    honey: '',
   });
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,6 +31,11 @@ export function ContactSection() {
     const trimmedName = form.name.trim();
     const trimmedEmail = form.email.trim();
     const trimmedPhone = form.phone.trim();
+
+    if (form.honey.trim()) {
+      setSubmitted(true);
+      return;
+    }
 
     if (!trimmedName) {
       setError(language === 'bn' ? 'অনুগ্রহ করে আপনার নাম লিখুন।' : 'Please enter your name.');
@@ -55,26 +62,20 @@ export function ContactSection() {
     setError(null);
     setIsSubmitting(true);
 
-    const autoresponseMessage =
-      language === 'bn'
-        ? `প্রিয় ${trimmedName},\n\nরবিকনিক ডিজিটালের সাথে যোগাযোগ করার জন্য ধন্যবাদ। আপনার "${form.service || 'ডিজিটাল মার্কেটিং'}" সম্পর্কিত মেসেজটি আমরা পেয়েছি।\n\nআমাদের টিম আপনার বার্তাটি পর্যালোচনা করছে এবং আগামী ২৪ ঘণ্টার মধ্যে আপনার ফোন (${trimmedPhone}) অথবা ইমেইলে যোগাযোগ করবে।\n\nশুভেচ্ছা সহ,\nরবিকনিক ডিজিটাল টিম\nওয়েবসাইট: https://robiconicdigital.vercel.app\nইমেইল: robiconicdigital@gmail.com`
-        : `Dear ${trimmedName},\n\nThank you for reaching out to Robiconic Digital. We have received your inquiry regarding "${form.service || 'digital marketing services'}".\n\nOur team in Dhaka is reviewing your request and will contact you via Phone/WhatsApp (${trimmedPhone}) or Email within 24 hours.\n\nWarm regards,\nRobiconic Digital Team\nWebsite: https://robiconicdigital.vercel.app\nEmail: robiconicdigital@gmail.com`;
-
     const payload = {
       name: trimmedName,
       email: trimmedEmail,
       phone: trimmedPhone,
       service: form.service.trim() || (language === 'bn' ? 'সাধারণ অনুসন্ধান' : 'General Inquiry'),
-      message: form.message.trim(),
+      message: form.message.trim() || (language === 'bn' ? 'কোনো অতিরিক্ত বার্তা নেই' : 'No additional message'),
       _subject: `New Lead from Robiconic Digital: ${trimmedName}`,
       _replyto: trimmedEmail,
-      _autoresponse: autoresponseMessage,
       _template: 'table',
+      _honey: form.honey,
     };
 
-    // 1. Send email delivery request to robiconicdigital@gmail.com with autoresponder
     try {
-      await fetch('https://formsubmit.co/ajax/robiconicdigital@gmail.com', {
+      const response = await fetch(`https://formsubmit.co/ajax/${t.contact.email}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -82,28 +83,60 @@ export function ContactSection() {
         },
         body: JSON.stringify(payload),
       });
+
+      const data = await response.json().catch(() => null);
+      const isSuccess =
+        response.ok &&
+        data &&
+        (data.success === true || data.success === 'true');
+
+      if (!isSuccess) {
+        const serverMessage = typeof data?.message === 'string' ? data.message : '';
+        if (/activat/i.test(serverMessage)) {
+          setError(
+            language === 'bn'
+              ? `ফর্মটি প্রথমবার অ্যাক্টিভেট করতে হবে। অনুগ্রহ করে ${t.contact.email} ইনবক্স (বা Spam ফোল্ডার) চেক করে FormSubmit-এর "Activate Form" লিংকে ক্লিক করুন।`
+              : `This form needs one-time activation. Please check ${t.contact.email} (including Spam) and click the "Activate Form" link from FormSubmit.`
+          );
+        } else {
+          setError(
+            language === 'bn'
+              ? `দুঃখিত, এই মুহূর্তে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${t.contact.email}-এ ইমেইল করুন।`
+              : `Sorry, your message could not be sent right now. Please try again or email us directly at ${t.contact.email}.`
+          );
+        }
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Save lead into localStorage for Admin Panel after confirmed delivery
+      try {
+        const newInquiry = {
+          id: Date.now().toString(),
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          service: payload.service,
+          message: form.message.trim(),
+          date: new Date().toISOString(),
+          status: 'new',
+        };
+        const existing = JSON.parse(localStorage.getItem('robiconic_inquiries') || '[]');
+        localStorage.setItem('robiconic_inquiries', JSON.stringify([newInquiry, ...existing]));
+      } catch {
+        // Ignore storage errors
+      }
+
+      setSubmitted(true);
     } catch {
-      // Continue even if network glitch occurs
+      setError(
+        language === 'bn'
+          ? `নেটওয়ার্ক সমস্যার কারণে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${t.contact.email}-এ ইমেইল করুন।`
+          : `Could not send your message due to a network error. Please try again or email us directly at ${t.contact.email}.`
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // 2. Save lead into localStorage for Admin Panel
-    try {
-      const newInquiry = {
-        id: Date.now().toString(),
-        name: trimmedName,
-        email: trimmedEmail,
-        phone: trimmedPhone,
-        service: payload.service,
-        message: form.message.trim(),
-        date: new Date().toISOString(),
-        status: 'new',
-      };
-      const existing = JSON.parse(localStorage.getItem('robiconic_inquiries') || '[]');
-      localStorage.setItem('robiconic_inquiries', JSON.stringify([newInquiry, ...existing]));
-    } catch {}
-
-    setIsSubmitting(false);
-    setSubmitted(true);
   };
 
   const mailtoHref = `mailto:${t.contact.email}?subject=${encodeURIComponent(
@@ -138,10 +171,10 @@ export function ContactSection() {
                 </p>
                 <div className="rounded-xl bg-[#f8fafc] p-4 text-xs space-y-1.5 border border-[#dde6f2] dark:border-[#233468] dark:bg-[#0f1a40]">
                   <p className="text-[#14213f] dark:text-white font-semibold">
-                    📩 {language === 'bn' ? 'বার্তাটি পৌঁছেছে:' : 'Delivered to:'} <span className="text-[#0c77bb] font-mono">robiconicdigital@gmail.com</span>
+                    📩 {language === 'bn' ? 'বার্তাটি পাঠানো হয়েছে:' : 'Delivered to:'} <span className="text-[#0c77bb] font-mono">{t.contact.email}</span>
                   </p>
                   <p className="text-[#58637f] dark:text-[#a6b3d6]">
-                    ✉️ {language === 'bn' ? 'আপনার কনফার্মেশন পাঠানো হয়েছে:' : 'Confirmation sent to:'} <span className="font-mono">{form.email}</span>
+                    ✉️ {language === 'bn' ? 'রিপ্লাই ইমেইল:' : 'Reply-to email:'} <span className="font-mono">{form.email}</span>
                   </p>
                   <p className="text-[#58637f] dark:text-[#a6b3d6]">
                     🕒 {t.contactForm.confirmNote}
@@ -163,7 +196,7 @@ export function ContactSection() {
                     type="button"
                     onClick={() => {
                       setSubmitted(false);
-                      setForm({ name: '', email: '', phone: '', service: '', message: '' });
+                      setForm({ name: '', email: '', phone: '', service: '', message: '', honey: '' });
                     }}
                     className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#dde6f2] px-5 py-2.5 text-sm font-medium text-[#14213f] transition-colors hover:bg-[#f2f7fc] dark:border-[#233468] dark:text-white dark:hover:bg-[#0f1a40]"
                   >
@@ -180,12 +213,28 @@ export function ContactSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <input
+                  type="text"
+                  name="_honey"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.honey}
+                  onChange={(e) => setForm((f) => ({ ...f, honey: e.target.value }))}
+                  className="hidden"
+                  aria-hidden="true"
+                />
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+                    className="space-y-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
                   >
-                    {error}
+                    <p>{error}</p>
+                    <a
+                      href={mailtoHref}
+                      className="inline-block font-semibold underline hover:opacity-80"
+                    >
+                      {t.contactForm.openEmailButton}
+                    </a>
                   </div>
                 )}
 
