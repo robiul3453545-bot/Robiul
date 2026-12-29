@@ -8,7 +8,7 @@ interface Message {
   timestamp: Date;
 }
 
-const SYSTEM_PROMPT = `You are a helpful, professional AI assistant for Robiconic Digital, a leading digital marketing agency in Dhaka, Bangladesh.
+export const DEFAULT_SYSTEM_PROMPT = `You are a helpful, professional AI assistant for Robiconic Digital, a leading digital marketing agency in Dhaka, Bangladesh.
 
 About Robiconic Digital:
 - Services: SEO (Search Engine Optimization), SEM (Search Engine Marketing), SMM (Social Media Marketing on Facebook, Instagram, LinkedIn), and Google Ads campaigns
@@ -65,9 +65,12 @@ export function AIChatAssistant() {
       parts: [{ text: userText }],
     });
 
+    const activeSystemPrompt =
+      (typeof window !== 'undefined' && localStorage.getItem('admin_ai_prompt')) || DEFAULT_SYSTEM_PROMPT;
+
     const payload = {
       system_instruction: {
-        parts: [{ text: SYSTEM_PROMPT }],
+        parts: [{ text: activeSystemPrompt }],
       },
       contents,
     };

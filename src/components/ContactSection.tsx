@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Globe, Mail, MapPin, Loader2, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Globe, Mail, MapPin, Loader2, MessageSquare, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface FormState {
@@ -25,6 +25,12 @@ export function ContactSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [fullLogoError, setFullLogoError] = useState(false);
+
+  // Live CMS overrides from Admin Panel
+  const contactEmail = (typeof window !== 'undefined' && localStorage.getItem('cms_email')) || t.contact.email;
+  const contactPhone = (typeof window !== 'undefined' && localStorage.getItem('cms_phone')) || '';
+  const contactLocation = (typeof window !== 'undefined' && localStorage.getItem('cms_location')) || t.contact.location;
+  const whatsappDigits = contactPhone.replace(/[^0-9]/g, '');
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -75,7 +81,7 @@ export function ContactSection() {
     };
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${t.contact.email}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -95,14 +101,14 @@ export function ContactSection() {
         if (/activat/i.test(serverMessage)) {
           setError(
             language === 'bn'
-              ? `ফর্মটি প্রথমবার অ্যাক্টিভেট করতে হবে। অনুগ্রহ করে ${t.contact.email} ইনবক্স (বা Spam ফোল্ডার) চেক করে FormSubmit-এর "Activate Form" লিংকে ক্লিক করুন।`
-              : `This form needs one-time activation. Please check ${t.contact.email} (including Spam) and click the "Activate Form" link from FormSubmit.`
+              ? `ফর্মটি প্রথমবার অ্যাক্টিভেট করতে হবে। অনুগ্রহ করে ${contactEmail} ইনবক্স (বা Spam ফোল্ডার) চেক করে FormSubmit-এর "Activate Form" লিংকে ক্লিক করুন।`
+              : `This form needs one-time activation. Please check ${contactEmail} (including Spam) and click the "Activate Form" link from FormSubmit.`
           );
         } else {
           setError(
             language === 'bn'
-              ? `দুঃখিত, এই মুহূর্তে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${t.contact.email}-এ ইমেইল করুন।`
-              : `Sorry, your message could not be sent right now. Please try again or email us directly at ${t.contact.email}.`
+              ? `দুঃখিত, এই মুহূর্তে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${contactEmail}-এ ইমেইল করুন।`
+              : `Sorry, your message could not be sent right now. Please try again or email us directly at ${contactEmail}.`
           );
         }
         setIsSubmitting(false);
@@ -131,15 +137,15 @@ export function ContactSection() {
     } catch {
       setError(
         language === 'bn'
-          ? `নেটওয়ার্ক সমস্যার কারণে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${t.contact.email}-এ ইমেইল করুন।`
-          : `Could not send your message due to a network error. Please try again or email us directly at ${t.contact.email}.`
+          ? `নেটওয়ার্ক সমস্যার কারণে মেসেজ পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সরাসরি ${contactEmail}-এ ইমেইল করুন।`
+          : `Could not send your message due to a network error. Please try again or email us directly at ${contactEmail}.`
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const mailtoHref = `mailto:${t.contact.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
     `New enquiry from ${form.name || 'website'}`
   )}&body=${encodeURIComponent(
     `Name: ${form.name}\nEmail: ${form.email}\nPhone/WhatsApp: ${form.phone}\nService: ${form.service}\n\n${form.message}`
@@ -171,7 +177,7 @@ export function ContactSection() {
                 </p>
                 <div className="rounded-xl bg-[#f8fafc] p-4 text-xs space-y-1.5 border border-[#dde6f2] dark:border-[#233468] dark:bg-[#0f1a40]">
                   <p className="text-[#14213f] dark:text-white font-semibold">
-                    📩 {language === 'bn' ? 'বার্তাটি পাঠানো হয়েছে:' : 'Delivered to:'} <span className="text-[#0c77bb] font-mono">{t.contact.email}</span>
+                    📩 {language === 'bn' ? 'বার্তাটি পাঠানো হয়েছে:' : 'Delivered to:'} <span className="text-[#0c77bb] font-mono">{contactEmail}</span>
                   </p>
                   <p className="text-[#58637f] dark:text-[#a6b3d6]">
                     ✉️ {language === 'bn' ? 'রিপ্লাই ইমেইল:' : 'Reply-to email:'} <span className="font-mono">{form.email}</span>
@@ -182,15 +188,17 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-3">
-                  <a
-                    href={`https://wa.me/8801800000000?text=${encodeURIComponent(`Hi Robiconic Digital, I just sent an enquiry: ${form.name}`)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 justify-center rounded-lg bg-emerald-600 px-5 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-emerald-700"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    <span>{language === 'bn' ? 'তাৎক্ষণিক WhatsApp চ্যাট' : 'Instant WhatsApp Chat'}</span>
-                  </a>
+                  {whatsappDigits && (
+                    <a
+                      href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hi Robiconic Digital, I just sent an enquiry: ${form.name}`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-2 justify-center rounded-lg bg-emerald-600 px-5 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-emerald-700"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                      <span>{language === 'bn' ? 'তাৎক্ষণিক WhatsApp চ্যাট' : 'Instant WhatsApp Chat'}</span>
+                    </a>
+                  )}
 
                   <button
                     type="button"
@@ -379,15 +387,26 @@ export function ContactSection() {
               <div className="flex items-center gap-3">
                 <Mail className="h-4 w-4 shrink-0 text-[#f8701a]" />
                 <a
-                  href={`mailto:${t.contact.email}`}
+                  href={`mailto:${contactEmail}`}
                   className="transition-colors hover:text-[#f8701a]"
                 >
-                  {t.contact.email}
+                  {contactEmail}
                 </a>
               </div>
+              {contactPhone && (
+                <div className="flex items-center gap-3">
+                  <Phone className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <a
+                    href={`tel:${contactPhone}`}
+                    className="transition-colors hover:text-[#f8701a]"
+                  >
+                    {contactPhone}
+                  </a>
+                </div>
+              )}
               <div className="flex items-center gap-3">
                 <MapPin className="h-4 w-4 shrink-0 text-[#1ea5e8]" />
-                <span>{t.contact.location}</span>
+                <span>{contactLocation}</span>
               </div>
             </div>
           </aside>
