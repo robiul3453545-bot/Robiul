@@ -163,8 +163,11 @@ function MainLayout({ onOpenAdmin }: { onOpenAdmin: () => void }) {
                   key={item.id}
                   className="overflow-hidden rounded-xl border border-[#dde6f2] bg-white dark:border-[#233468] dark:bg-[#132050]"
                 >
-                  <div className="flex h-36 items-end justify-between gap-2 border-b border-[#dde6f2] bg-[#f2f7fc] px-5 pt-5 pb-0 sm:px-6 dark:border-[#233468] dark:bg-[#0f1a40]">
-                    <div className="flex shrink-0 items-end gap-2 sm:gap-2.5">
+                  <div className="flex h-40 flex-col justify-between gap-3 border-b border-[#dde6f2] bg-[#f2f7fc] px-5 pt-4 pb-0 sm:px-6 dark:border-[#233468] dark:bg-[#0f1a40]">
+                    <span className="self-end text-right text-xs font-semibold tracking-wide text-[#58637f] dark:text-[#a6b3d6]">
+                      {item.category}
+                    </span>
+                    <div className="flex items-end gap-2 sm:gap-2.5">
                       <span
                         className="block w-7 rounded-t bg-[#0c77bb] sm:w-8"
                         style={{ height: `${item.bars[0]}px` }}
@@ -178,9 +181,6 @@ function MainLayout({ onOpenAdmin }: { onOpenAdmin: () => void }) {
                         style={{ height: `${item.bars[2]}px` }}
                       />
                     </div>
-                    <span className="shrink-0 self-start text-right text-xs font-semibold tracking-wide whitespace-nowrap text-[#58637f] dark:text-[#a6b3d6]">
-                      {item.category}
-                    </span>
                   </div>
                   <div className="p-6">
                     <p className="text-xs font-semibold text-[#0c77bb] tabular-nums dark:text-[#1ea5e8]">
